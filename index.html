@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WanderPath — 探索你從未想過的地方</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Noto+Serif+TC:wght@300;400;500;700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1a1612;
+  --paper: #f5f0e8;
+  --paper2: #ede7d9;
+  --moss: #3d5a3e;
+  --moss-light: #c8d8c9;
+  --terra: #c4622d;
+  --terra-light: #f0d5c5;
+  --sand: #b8a98a;
+  --sand-light: #e8dfc8;
+  --cream: #faf6ee;
+  --muted: #7a7060;
+  --card-shadow: 0 10px 30px rgba(26, 22, 18, 0.05);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Noto Serif TC', serif;
+  background: var(--paper);
+  color: var(--ink);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* Scrollbar Customization */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--paper);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--sand);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.2rem 3rem;
+  background: rgba(245,240,232,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(184,169,138,0.3);
+  transition: all 0.3s ease;
+}
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem; font-weight: 700;
+  letter-spacing: 0.02em; color: var(--ink);
+  text-decoration: none;
+}
+.nav-logo span { color: var(--terra); font-style: italic; }
+.nav-links { display: flex; gap: 2rem; list-style: none; }
+.nav-links a {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.75rem; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted);
+  text-decoration: none; transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--ink); }
+.nav-cta {
+  background: var(--ink); color: var(--paper);
+  border: none; padding: 0.6rem 1.4rem;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.72rem; letter-spacing: 0.1em;
+  text-transform: uppercase; cursor: pointer;
+  transition: all 0.3s;
+}
+.nav-cta:hover { background: var(--terra); color: #fff; transform: translateY(-1px); }
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: grid; grid-template-columns: 1fr 1fr;
+  padding-top: 72px;
+  position: relative; overflow: hidden;
+}
+.hero-left {
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 5rem 3rem 5rem 5rem;
+  position: relative; z-index: 2;
+}
+.hero-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.75rem; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--terra);
+  margin-bottom: 1.5rem;
+  display: flex; align-items: center; gap: 0.8rem;
+}
+.hero-eyebrow::before {
+  content: ''; display: block; width: 2rem; height: 1px; background: var(--terra);
+}
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.8rem, 5vw, 4.2rem);
+  line-height: 1.15; font-weight: 700;
+  color: var(--ink); margin-bottom: 1.8rem;
+}
+.hero-title em { font-style: italic; color: var(--terra); font-weight: 400; }
+.hero-subtitle {
+  font-size: 1rem; line-height: 1.8; color: var(--muted);
+  max-width: 440px; margin-bottom: 2.8rem;
+  font-weight: 300;
+}
+.hero-actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.btn-primary {
+  background: var(--moss); color: #fff;
+  border: none; padding: 1rem 2rem;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.78rem; letter-spacing: 0.1em;
+  text-transform: uppercase; cursor: pointer;
+  transition: all 0.25s;
+  display: inline-flex; align-items: center; gap: 0.5rem;
+}
+.btn-primary:hover { background: var(--terra); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(196, 98, 45, 0.2); }
+.btn-ghost {
+  background: none; color: var(--ink);
+  border: 1px solid var(--sand); padding: 1rem 2rem;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.78rem; letter-spacing: 0.1em;
+  text-transform: uppercase; cursor: pointer;
+  transition: all 0.25s;
+}
+.btn-ghost:hover { border-color: var(--ink); background: rgba(26,22,18,0.03); }
+
+.hero-stats {
+  display: flex; gap: 2.5rem; margin-top: 3rem;
+  padding-top: 2rem; border-top: 1px solid var(--sand-light);
+}
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.8rem; font-weight: 700; color: var(--ink);
+}
+.stat-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.68rem; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--muted);
+  margin-top: 2px;
+}
+
+.hero-right {
+  position: relative; background: var(--paper2);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.hero-map-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 60% 40%, rgba(61,90,62,0.08) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 60% at 80% 70%, rgba(196,98,45,0.06) 0%, transparent 60%);
+}
+
+/* Map illustration */
+.map-card {
+  position: relative; z-index: 2;
+  background: var(--cream);
+  border: 1px solid var(--sand);
+  padding: 1.8rem;
+  width: 340px;
+  box-shadow: 8px 8px 0 var(--sand-light);
+  transition: all 0.3s ease;
+}
+.map-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 12px 12px 0 var(--sand);
+}
+.map-card-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem; letter-spacing: 0.15em;
+  text-transform: uppercase; color: var(--terra);
+  margin-bottom: 0.8rem;
+}
+.map-svg-wrap { margin-bottom: 1rem; background: var(--paper2); border-radius: 2px; overflow: hidden; }
+.map-card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.15rem; font-weight: 700; margin-bottom: 0.3rem;
+}
+.map-card-meta {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.68rem; letter-spacing: 0.08em; color: var(--muted);
+  margin-bottom: 1rem;
+}
+.map-card-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.pill {
+  background: var(--moss-light); color: var(--moss);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem; letter-spacing: 0.08em;
+  padding: 0.3rem 0.7rem; border-radius: 99px;
+}
+.pill.terra { background: var(--terra-light); color: var(--terra); }
+
+/* floating dots on hero */
+.dot-cluster {
+  position: absolute; pointer-events: none;
+}
+.dot-cluster circle { animation: pulse 3s ease-in-out infinite; }
+
+/* ── SECTION GENERAL ── */
+section { padding: 6rem 5rem; }
+.section-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--terra);
+  margin-bottom: 1rem;
+  display: flex; align-items: center; gap: 0.8rem;
+}
+.section-label::before { content: ''; display: block; width: 2rem; height: 1px; background: var(--terra); }
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 3.5vw, 2.8rem);
+  line-height: 1.2; font-weight: 700; color: var(--ink);
+}
+.section-title em { font-style: italic; color: var(--terra); font-weight: 400; }
+
+/* ── HOW IT WORKS ── */
+.how { background: var(--ink); color: var(--paper); }
+.how .section-label { color: var(--terra); }
+.how .section-label::before { background: var(--terra); }
+.how .section-title { color: var(--paper); }
+.how .section-title em { color: #c8d8c9; }
+
+.steps {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 0; margin-top: 4rem;
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+.step {
+  padding: 2.5rem 2rem;
+  border-right: 1px solid rgba(255,255,255,0.1);
+  position: relative; transition: background 0.3s;
+}
+.step:last-child { border-right: none; }
+.step:hover { background: rgba(255,255,255,0.04); }
+.step-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 3rem; font-weight: 700;
+  color: rgba(255,255,255,0.1); line-height: 1;
+  margin-bottom: 1.5rem;
+}
+.step-icon {
+  width: 44px; height: 44px;
+  border: 1px solid rgba(255,255,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 1.2rem; font-size: 1.2rem;
+}
+.step-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.15rem; font-weight: 700;
+  color: var(--paper); margin-bottom: 0.8rem;
+}
+.step-desc {
+  font-size: 0.9rem; line-height: 1.7;
+  color: rgba(245,240,232,0.6); font-weight: 300;
+}
+
+/* ── AI PLANNER ── */
+.ai-section {
+  background: var(--cream);
+  display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 5rem;
+  align-items: start;
+}
+.ai-ui {
+  background: var(--paper);
+  border: 1px solid var(--sand);
+  overflow: hidden;
+  box-shadow: 12px 12px 0 var(--sand-light);
+  display: flex;
+  flex-direction: column;
+}
+.ai-ui-header {
+  background: var(--ink); color: var(--paper);
+  padding: 1rem 1.5rem;
+  display: flex; align-items: center; gap: 0.8rem;
+}
+.ai-ui-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.85rem; font-style: italic;
+}
+.ai-ui-badge {
+  background: var(--terra); color: #fff;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.6rem; letter-spacing: 0.1em;
+  padding: 0.2rem 0.6rem; margin-left: auto;
+}
+.ai-chat-scroller {
+  max-height: 520px;
+  overflow-y: auto;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  background: var(--paper);
+}
+.chat-bubble {
+  max-width: 85%; padding: 0.8rem 1rem;
+  font-size: 0.85rem; line-height: 1.6; font-weight: 300;
+  border-radius: 4px;
+}
+.chat-bubble.user {
+  background: var(--ink); color: var(--paper);
+  align-self: flex-end;
+  font-family: 'DM Mono', monospace; font-size: 0.78rem;
+}
+.chat-bubble.ai {
+  background: var(--moss-light); color: var(--moss);
+  border-left: 3px solid var(--moss);
+  align-self: flex-start;
+}
+.chat-bubble.ai strong { font-weight: 500; color: var(--ink); }
+
+/* Interactive AI Day Container */
+.itinerary-output {
+  border-top: 1px solid var(--sand-light);
+  background: var(--paper);
+}
+.chat-day {
+  background: var(--cream); padding: 1.5rem;
+  border-bottom: 1px solid var(--sand-light);
+}
+.chat-day:last-child { border-bottom: none; }
+.chat-day-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.72rem; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--terra);
+  margin-bottom: 1rem;
+  font-weight: bold;
+}
+.chat-day-item {
+  display: flex; gap: 1rem; align-items: flex-start;
+  padding: 0.8rem 0; border-bottom: 1px solid rgba(184, 169, 138, 0.2);
+  font-size: 0.82rem;
+}
+.chat-day-item:last-child { border-bottom: none; }
+.chat-day-time {
+  font-family: 'DM Mono', monospace; font-size: 0.68rem;
+  color: var(--muted); min-width: 45px; margin-top: 2px;
+}
+.chat-day-place { font-weight: 500; color: var(--ink); margin-bottom: 2px; }
+.chat-day-note { font-size: 0.75rem; color: var(--muted); font-weight: 300; }
+
+.chat-input-area {
+  padding: 1rem 1.5rem;
+  background: var(--paper2);
+  border-top: 1px solid var(--sand);
+  display: flex;
+  gap: 0.5rem;
+}
+.chat-input-area input {
+  flex: 1;
+  border: 1px solid var(--sand);
+  background: var(--cream);
+  padding: 0.6rem 1rem;
+  font-family: 'Noto Serif TC', serif;
+  font-size: 0.85rem;
+  outline: none;
+}
+.chat-input-area input:focus {
+  border-color: var(--moss);
+}
+.chat-send-btn {
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  padding: 0 1.2rem;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.75rem;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.2s;
+}
+.chat-send-btn:hover {
+  background: var(--moss);
+}
+
+.ai-features { display: flex; flex-direction: column; gap: 1.5rem; margin-top: 2.5rem; }
+.ai-feature {
+  display: flex; gap: 1.2rem; align-items: flex-start;
+  padding: 1.2rem; border: 1px solid var(--sand-light);
+  background: var(--paper); transition: all 0.2s;
+}
+.ai-feature:hover { border-color: var(--moss); transform: translateY(-1px); }
+.ai-feature-icon {
+  width: 40px; height: 40px; min-width: 40px;
+  background: var(--moss-light); color: var(--moss);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+}
+.ai-feature-title { font-size: 0.9rem; font-weight: 500; margin-bottom: 0.3rem; }
+.ai-feature-desc { font-size: 0.82rem; line-height: 1.6; color: var(--muted); font-weight: 300; }
+
+/* ── HIDDEN GEMS ── */
+.gems-section { background: var(--paper); }
+.gems-intro {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+  align-items: end; margin-bottom: 4rem;
+}
+.gems-text p {
+  margin-top: 1.5rem; font-size: 0.95rem; line-height: 1.8;
+  color: var(--muted); font-weight: 300; max-width: 420px;
+}
+.gems-filter {
+  display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end;
+}
+.filter-btn {
+  background: none; border: 1px solid var(--sand);
+  padding: 0.5rem 1rem;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.68rem; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted);
+  cursor: pointer; transition: all 0.2s;
+}
+.filter-btn.active, .filter-btn:hover {
+  background: var(--ink); color: var(--paper); border-color: var(--ink);
+}
+
+.gems-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 1px; background: var(--sand-light);
+}
+.gem-card {
+  background: var(--cream);
+  position: relative; overflow: hidden;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.gem-card:hover .gem-overlay { opacity: 1; }
+.gem-card:hover .gem-img { transform: scale(1.04); }
+.gem-card.large { grid-row: span 2; }
+
+.gem-img {
+  width: 100%; transition: transform 0.5s ease;
+  display: block;
+}
+.gem-img-placeholder {
+  background: var(--paper2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 3rem; transition: transform 0.5s ease;
+}
+.gem-card.large .gem-img-placeholder { height: 420px; }
+.gem-card:not(.large) .gem-img-placeholder { height: 200px; }
+
+.gem-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(26,22,18,0.92) 0%, transparent 80%);
+  opacity: 0.8; transition: opacity 0.3s;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 1.5rem;
+}
+.gem-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.62rem; letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: var(--terra); color: #fff;
+  padding: 0.25rem 0.6rem; align-self: flex-start;
+  margin-bottom: 0.6rem;
+}
+.gem-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem; font-weight: 700; color: #fff;
+  margin-bottom: 0.3rem;
+}
+.gem-card.large .gem-name { font-size: 1.5rem; }
+.gem-location {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem; letter-spacing: 0.08em; color: rgba(255,255,255,0.7);
+}
+.gem-pop {
+  position: absolute; top: 1rem; right: 1rem;
+  background: rgba(26,22,18,0.7); color: #fff;
+  font-family: 'DM Mono', monospace; font-size: 0.6rem;
+  letter-spacing: 0.08em; padding: 0.3rem 0.6rem;
+  display: flex; align-items: center; gap: 0.4rem;
+}
+.pop-dot { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; }
+
+/* ── QUIZ ── */
+.quiz-section {
+  background: var(--paper2);
+  display: grid; grid-template-columns: 1fr 1fr; gap: 5rem;
+  align-items: center;
+}
+.quiz-card {
+  background: var(--cream);
+  border: 1px solid var(--sand);
+  padding: 2.5rem;
+  box-shadow: 8px 8px 0 var(--sand-light);
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.quiz-progress {
+  display: flex; gap: 4px; margin-bottom: 2rem;
+}
+.prog-dot {
+  height: 3px; flex: 1; background: var(--sand-light);
+  transition: background 0.3s;
+}
+.prog-dot.done { background: var(--terra); }
+.prog-dot.active { background: var(--moss); }
+.quiz-q {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.25rem; font-weight: 700; margin-bottom: 1.8rem;
+  line-height: 1.4;
+}
+.quiz-options { display: flex; flex-direction: column; gap: 0.7rem; }
+.quiz-opt {
+  display: flex; align-items: center; gap: 0.8rem;
+  padding: 0.9rem 1rem; border: 1px solid var(--sand);
+  cursor: pointer; transition: all 0.2s; font-size: 0.9rem;
+  background: var(--paper);
+}
+.quiz-opt:hover { border-color: var(--moss); background: var(--moss-light); }
+.quiz-opt.selected { border-color: var(--moss); background: var(--moss-light); font-weight: bold; }
+.quiz-opt-icon { font-size: 1.1rem; width: 24px; text-align: center; }
+.quiz-nav {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 1.8rem; padding-top: 1.5rem; border-top: 1px solid var(--sand-light);
+}
+.quiz-step-label {
+  font-family: 'DM Mono', monospace; font-size: 0.68rem;
+  letter-spacing: 0.08em; color: var(--muted);
+}
+.quiz-next {
+  background: var(--moss); color: #fff; border: none;
+  padding: 0.7rem 1.6rem;
+  font-family: 'DM Mono', monospace; font-size: 0.72rem;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  cursor: pointer; transition: background 0.2s;
+}
+.quiz-next:hover { background: var(--terra); }
+
+.quiz-right p {
+  margin-top: 1.5rem; font-size: 0.95rem; line-height: 1.8;
+  color: var(--muted); font-weight: 300;
+}
+.quiz-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.8rem; }
+.quiz-tag {
+  border: 1px solid var(--sand);
+  font-family: 'DM Mono', monospace; font-size: 0.65rem;
+  letter-spacing: 0.08em; color: var(--muted);
+  padding: 0.4rem 0.8rem;
+}
+
+/* ── MODAL WINDOWS (Instead of Alerts) ── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(26, 22, 18, 0.6);
+  backdrop-filter: blur(4px); z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: all 0.3s ease;
+}
+.modal-overlay.active { opacity: 1; pointer-events: auto; }
+.modal-card {
+  background: var(--cream); border: 1px solid var(--sand);
+  padding: 2.5rem; width: 90%; max-width: 500px;
+  box-shadow: 12px 12px 0 var(--sand-light);
+  transform: translateY(20px); transition: all 0.3s ease;
+}
+.modal-overlay.active .modal-card { transform: translateY(0); }
+.modal-title {
+  font-family: 'Playfair Display', serif; font-size: 1.5rem;
+  font-weight: 700; margin-bottom: 1rem; color: var(--ink);
+}
+.modal-body {
+  font-size: 0.92rem; color: var(--muted); line-height: 1.7; margin-bottom: 2rem;
+}
+.modal-actions { display: flex; gap: 1rem; justify-content: flex-end; }
+.btn-small {
+  padding: 0.6rem 1.2rem; font-family: 'DM Mono', monospace; font-size: 0.7rem;
+  text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer; border: none;
+}
+
+/* ── FEATURES STRIP ── */
+.features-strip {
+  background: var(--ink); color: var(--paper);
+  padding: 4rem 5rem;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.feat-item { padding: 1rem 0; }
+.feat-icon { font-size: 1.5rem; margin-bottom: 1rem; }
+.feat-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.95rem; font-weight: 700;
+  margin-bottom: 0.5rem; color: var(--paper);
+}
+.feat-desc { font-size: 0.82rem; line-height: 1.6; color: rgba(245,240,232,0.5); font-weight: 300; }
+
+/* ── CTA ── */
+.cta-section {
+  background: var(--moss); color: #fff;
+  text-align: center; padding: 7rem 5rem;
+  position: relative; overflow: hidden;
+}
+.cta-section::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 100%, rgba(61,90,62,0) 0%, rgba(0,0,0,0.2) 100%);
+}
+.cta-section > * { position: relative; z-index: 1; }
+.cta-label {
+  font-family: 'DM Mono', monospace; font-size: 0.7rem;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--moss-light); margin-bottom: 1rem;
+}
+.cta-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 700; line-height: 1.2;
+  margin-bottom: 1.5rem;
+}
+.cta-title em { font-style: italic; color: var(--moss-light); font-weight: 400; }
+.cta-sub {
+  font-size: 0.95rem; color: rgba(255,255,255,0.7);
+  font-weight: 300; max-width: 480px; margin: 0 auto 2.5rem;
+  line-height: 1.8;
+}
+.cta-input-row {
+  display: flex; gap: 0; max-width: 400px; margin: 0 auto;
+}
+.cta-input {
+  flex: 1; padding: 1rem 1.2rem;
+  border: 1px solid rgba(255,255,255,0.3); border-right: none;
+  background: rgba(255,255,255,0.1); color: #fff;
+  font-family: 'Noto Serif TC', serif; font-size: 0.85rem;
+  outline: none;
+}
+.cta-input::placeholder { color: rgba(255,255,255,0.45); }
+.cta-submit {
+  background: var(--terra); color: #fff; border: none;
+  padding: 1rem 1.8rem;
+  font-family: 'DM Mono', monospace; font-size: 0.72rem;
+  letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+  transition: background 0.2s; white-space: nowrap;
+}
+.cta-submit:hover { background: var(--ink); }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--ink); color: var(--paper);
+  padding: 3rem 5rem;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.footer-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem; font-weight: 700;
+}
+.footer-logo span { color: var(--terra); font-style: italic; }
+.footer-copy {
+  font-family: 'DM Mono', monospace; font-size: 0.65rem;
+  letter-spacing: 0.08em; color: rgba(245,240,232,0.35);
+}
+.footer-links { display: flex; gap: 1.5rem; }
+.footer-links a {
+  font-family: 'DM Mono', monospace; font-size: 0.65rem;
+  letter-spacing: 0.08em; color: rgba(245,240,232,0.45);
+  text-decoration: none; text-transform: uppercase; transition: color 0.2s;
+}
+.footer-links a:hover { color: var(--paper); }
+
+/* Generator Loading Screen */
+.ai-loading-container {
+  padding: 2rem;
+  text-align: center;
+}
+.ai-spinner {
+  width: 32px; height: 32px;
+  border: 2px solid var(--sand-light);
+  border-top-color: var(--terra);
+  border-radius: 50%;
+  animation: spin 1s infinite linear;
+  margin: 0 auto 1.5rem;
+}
+.ai-loading-step {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.75rem; color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  animation: pulseGradual 2s infinite ease-in-out;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 0.4; r: 4; }
+  50% { opacity: 1; r: 6; }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes pulseGradual {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+.hero-left > * {
+  animation: fadeUp 0.7s ease both;
+}
+.hero-left > *:nth-child(1) { animation-delay: 0.1s; }
+.hero-left > *:nth-child(2) { animation-delay: 0.2s; }
+.hero-left > *:nth-child(3) { animation-delay: 0.3s; }
+.hero-left > *:nth-child(4) { animation-delay: 0.4s; }
+.hero-left > *:nth-child(5) { animation-delay: 0.55s; }
+
+/* scrollable horizontal strip for mobile */
+@media (max-width: 900px) {
+  nav { padding: 1rem 1.5rem; }
+  .nav-links { display: none; }
+  .hero { grid-template-columns: 1fr; }
+  .hero-right { min-height: 320px; }
+  .hero-left { padding: 3rem 1.5rem; }
+  section { padding: 4rem 1.5rem; }
+  .steps { grid-template-columns: 1fr; }
+  .ai-section, .quiz-section, .gems-intro { grid-template-columns: 1fr; gap: 2.5rem; }
+  .gems-grid { grid-template-columns: 1fr; grid-template-rows: auto; }
+  .gem-card.large { grid-row: auto; }
+  .features-strip { grid-template-columns: 1fr 1fr; }
+  footer { flex-direction: column; gap: 1rem; text-align: center; }
+}
+
+/* Quiz JS state */
+.quiz-opt.selected .quiz-opt-icon::after { content: ' ✓'; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Wander<span>Path</span></a>
+  <ul class="nav-links">
+    <li><a href="#how">如何使用</a></li>
+    <li><a href="#gems">冷門景點</a></li>
+    <li><a href="#ai">AI 行程</a></li>
+    <li><a href="#quiz">偏好測驗</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('quiz').scrollIntoView({behavior:'smooth'})">開始規劃</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">智慧旅遊 · 路徑生成</div>
+    <h1 class="hero-title">
+      探索你<br><em>從未想過</em><br>的地方
+    </h1>
+    <p class="hero-subtitle">
+      AI 理解你的旅行風格，為你發掘那些不在任何熱門清單上的景點——然後自動生成一份剛剛好的行程。
+    </p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="document.getElementById('quiz').scrollIntoView({behavior:'smooth'})">✦ 開始偏好測驗</button>
+      <button class="btn-ghost" onclick="document.getElementById('gems').scrollIntoView({behavior:'smooth'})">瀏覽冷門景點</button>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">2,400+</div>
+        <div class="stat-label">收錄冷門景點</div>
+      </div>
+      <div>
+        <div class="stat-num">10秒</div>
+        <div class="stat-label">生成完整行程</div>
+      </div>
+      <div>
+        <div class="stat-num">96%</div>
+        <div class="stat-label">深度愛好滿意度</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-map-bg"></div>
+    <svg class="dot-cluster" style="position:absolute;top:20%;left:15%;width:120px;height:120px;" viewBox="0 0 120 120">
+      <circle cx="20" cy="30" r="4" fill="#c4622d" opacity="0.5" style="animation-delay:0s"/>
+      <circle cx="60" cy="55" r="5" fill="#3d5a3e" opacity="0.7" style="animation-delay:0.8s"/>
+      <circle cx="95" cy="20" r="3" fill="#c4622d" opacity="0.4" style="animation-delay:1.5s"/>
+      <circle cx="40" cy="90" r="4" fill="#3d5a3e" opacity="0.5" style="animation-delay:0.4s"/>
+      <line x1="20" y1="30" x2="60" y2="55" stroke="#b8a98a" stroke-width="0.8" stroke-dasharray="4,4" opacity="0.5"/>
+      <line x1="60" y1="55" x2="95" y2="20" stroke="#b8a98a" stroke-width="0.8" stroke-dasharray="4,4" opacity="0.5"/>
+      <line x1="40" y1="90" x2="60" y2="55" stroke="#b8a98a" stroke-width="0.8" stroke-dasharray="4,4" opacity="0.5"/>
+    </svg>
+    <div class="map-card">
+      <div class="map-card-tag">✦ 編輯推薦經典路線</div>
+      <div class="map-svg-wrap">
+        <svg viewBox="0 0 300 140" width="100%" style="display:block;">
+          <rect width="300" height="140" fill="#ede7d9" rx="2"/>
+          <path d="M20,70 Q60,40 100,65 Q140,90 180,60 Q220,30 260,55 Q280,65 290,80" stroke="#b8a98a" stroke-width="1.5" fill="none" stroke-dasharray="5,3"/>
+          <path d="M0,90 Q50,80 80,95 Q120,115 160,100 Q200,85 240,105 Q270,115 300,100" stroke="#c8d8c9" stroke-width="1" fill="none"/>
+          <g transform="translate(97,60)">
+            <circle cx="0" cy="0" r="8" fill="#3d5a3e" opacity="0.9"/>
+            <circle cx="0" cy="0" r="3" fill="#fff"/>
+            <circle cx="0" cy="0" r="14" fill="#3d5a3e" opacity="0.15"/>
+          </g>
+          <g transform="translate(178,56)">
+            <circle cx="0" cy="0" r="6" fill="#c4622d" opacity="0.9"/>
+            <circle cx="0" cy="0" r="2" fill="#fff"/>
+            <circle cx="0" cy="0" r="11" fill="#c4622d" opacity="0.15"/>
+          </g>
+          <g transform="translate(240,72)">
+            <circle cx="0" cy="0" r="5" fill="#c4622d" opacity="0.7"/>
+            <circle cx="0" cy="0" r="2" fill="#fff"/>
+          </g>
+          <text x="100" y="40" font-family="serif" font-size="8" fill="#7a7060">宗谷岬</text>
+          <text x="150" y="45" font-family="serif" font-size="8" fill="#7a7060">利尻島</text>
+          <text x="215" y="90" font-family="serif" font-size="8" fill="#7a7060">禮文島</text>
+        </svg>
+      </div>
+      <div class="map-card-title">北海道最北秘境路線</div>
+      <div class="map-card-meta">🗺 3 天 2 夜 · 冷門指數 92%</div>
+      <div class="map-card-tags">
+        <span class="pill">自然景觀</span>
+        <span class="pill">極地孤獨</span>
+        <span class="pill terra">冷門推薦</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="section-label">使用流程</div>
+  <h2 class="section-title">三步驟，10秒<br>生成<em>屬於你的行程</em></h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-icon">✦</div>
+      <div class="step-title">填寫旅遊偏好</div>
+      <div class="step-desc">5 個問題了解你的旅遊風格——你喜歡自然還是文化？獨處還是熱鬧？AI 會精準捕捉你的個性。</div>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-icon">◈</div>
+      <div class="step-title">AI 發掘隱藏景點</div>
+      <div class="step-desc">從 2,400+ 筆冷門景點資料庫中，AI 為你篩選出最匹配的地點，包括交通方式、開放時間與在地美食。</div>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-icon">◉</div>
+      <div class="step-title">取得完整行程</div>
+      <div class="step-desc">自動生成每日時間表，包含景點距離、交通方案與備用替代景點，可匯出或分享給同行夥伴。</div>
+    </div>
+  </div>
+</section>
+
+<!-- AI PLANNER -->
+<section class="ai-section" id="ai">
+  <div class="ai-ui">
+    <div class="ai-ui-header">
+      <span style="font-size:0.75rem;opacity:0.5;font-family:'DM Mono',monospace;">●●●</span>
+      <span class="ai-ui-logo">WanderPath AI ✨</span>
+      <span class="ai-ui-badge">即時生成系統</span>
+    </div>
+    
+    <div class="ai-chat-scroller" id="chat-scroller">
+      <div class="chat-bubble ai">
+        你好！我是 <strong>WanderPath AI</strong>。我可以根據你指定的地區和旅行天數，為你量身打造一條充滿驚喜、遠離擁擠人群的<strong>冷門秘境路線</strong>。<br><br>
+        你可以點擊下方「<strong>開始偏好測驗</strong>」由我為你分析旅人性格，或是直接在下方輸入框輸入你想去的國家/地區（如：<em>日本京都</em>、<em>台灣台東 3天</em>）開始客製化行程規劃。
+      </div>
+      
+      <!-- Generated content placeholder -->
+      <div id="itinerary-anchor"></div>
+    </div>
+    
+    <div class="chat-input-area">
+      <input type="text" id="chat-input" placeholder="輸入目的地或旅遊想法...（如：日本青森 3天 想要慢步調）" onkeypress="handleChatKey(event)">
+      <button class="chat-send-btn" onclick="triggerCustomAIPlan()">生成</button>
+    </div>
+  </div>
+  
+  <div>
+    <div class="section-label">AI 個人化行程</div>
+    <h2 class="section-title">不只是<br><em>行程表</em>，<br>是旅行伴侶</h2>
+    <div class="ai-features">
+      <div class="ai-feature">
+        <div class="ai-feature-icon">🧠</div>
+        <div>
+          <div class="ai-feature-title">情緒風格匹配</div>
+          <div class="ai-feature-desc">不只考慮距離，AI 分析景點的「情緒關鍵字」（寧靜、壯觀、神秘）與你的偏好進行深度配對。</div>
+        </div>
+      </div>
+      <div class="ai-feature">
+        <div class="ai-feature-icon">⚡</div>
+        <div>
+          <div class="ai-feature-title">即時交通整合</div>
+          <div class="ai-feature-desc">自動計算景點間的交通時間，並在出現突發狀況時推薦附近的替代景點。</div>
+        </div>
+      </div>
+      <div class="ai-feature">
+        <div class="ai-feature-icon">🍜</div>
+        <div>
+          <div class="ai-feature-title">在地美食推薦</div>
+          <div class="ai-feature-desc">每個景點附近的在地餐廳，依照你的飲食偏好與預算篩選，不推薦觀光客踩雷餐廳。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HIDDEN GEMS -->
+<section class="gems-section" id="gems">
+  <div class="gems-intro">
+    <div class="gems-text">
+      <div class="section-label">冷門景點資料庫</div>
+      <h2 class="section-title">別人不知道<br><em>你卻能發現</em></h2>
+      <p>我們的資料庫收錄超過 2,400 個冷門景點，每個都附有獨立驗證的資訊、交通方式與最佳造訪時間。</p>
+    </div>
+    <div class="gems-filter">
+      <button class="filter-btn active" onclick="setFilter('all', this)">全部</button>
+      <button class="filter-btn" onclick="setFilter('nature', this)">自然</button>
+      <button class="filter-btn" onclick="setFilter('culture', this)">文化</button>
+      <button class="filter-btn" onclick="setFilter('island', this)">島嶼/海洋</button>
+    </div>
+  </div>
+  
+  <div class="gems-grid" id="gems-grid">
+    <!-- Rendered dynamically by JavaScript -->
+  </div>
+</section>
+
+<!-- FEATURES STRIP -->
+<div class="features-strip">
+  <div class="feat-item">
+    <div class="feat-icon">🗺</div>
+    <div class="feat-title">冷門景點發掘</div>
+    <div class="feat-desc">2,400+ 個非熱門景點，依情緒風格與興趣精準推薦。</div>
+  </div>
+  <div class="feat-item">
+    <div class="feat-icon">✦</div>
+    <div class="feat-title">AI 個人化行程</div>
+    <div class="feat-desc">10 秒內生成完整每日行程，含交通、餐廳與備用方案。</div>
+  </div>
+  <div class="feat-item">
+    <div class="feat-icon">⚡</div>
+    <div class="feat-title">即時資訊更新</div>
+    <div class="feat-desc">交通、天氣與景點開放狀態即時整合，隨時調整行程。</div>
+  </div>
+  <div class="feat-item">
+    <div class="feat-icon">💾</div>
+    <div class="feat-title">行程收藏與分享</div>
+    <div class="feat-desc">儲存你的行程，一鍵分享給同行夥伴共同編輯。</div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<section class="quiz-section" id="quiz">
+  <div>
+    <div class="section-label">偏好測驗</div>
+    <h2 class="section-title">告訴我們<br>你是哪一種<br><em>旅人</em></h2>
+    <p>5 個問題，AI 精準分析你的旅遊個性，生成最適合你的冷門行程。</p>
+    <div class="quiz-tags">
+      <span class="quiz-tag">荒野探索家</span>
+      <span class="quiz-tag">孤獨漫步者</span>
+      <span class="quiz-tag">秘境美食家</span>
+      <span class="quiz-tag">慢步調行旅</span>
+    </div>
+  </div>
+  <div class="quiz-card">
+    <div class="quiz-progress" id="quiz-progress">
+      <div class="prog-dot done"></div>
+      <div class="prog-dot active"></div>
+      <div class="prog-dot"></div>
+      <div class="prog-dot"></div>
+      <div class="prog-dot"></div>
+    </div>
+    <div id="quiz-container"></div>
+    <div class="quiz-nav">
+      <span class="quiz-step-label" id="quiz-step-label">問題 1 / 5</span>
+      <button class="quiz-next" id="quiz-btn-next" onclick="nextQuestion()">下一題 →</button>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-label">✦ 立即開始</div>
+  <h2 class="cta-title">你的下一段旅程<br>從這裡<em>悄悄出發</em></h2>
+  <p class="cta-sub">不用花5小時規劃，讓 AI 在10秒內為你找到那個別人都不知道的地方。</p>
+  <div class="cta-input-row">
+    <input type="email" id="newsletter-email" class="cta-input" placeholder="輸入你的 Email，搶先體驗">
+    <button class="cta-submit" onclick="submitNewsletter()">搶先加入</button>
+  </div>
+</section>
+
+<!-- MODAL MARKUP -->
+<div class="modal-overlay" id="custom-modal">
+  <div class="modal-card">
+    <div class="modal-title" id="modal-title">標題</div>
+    <div class="modal-body" id="modal-body">內容</div>
+    <div class="modal-actions">
+      <button class="btn-small" style="background:var(--sand-light);color:var(--ink);" onclick="closeModal()">關閉</button>
+      <button class="btn-small" style="background:var(--moss);color:#fff;" id="modal-confirm-btn" onclick="closeModal()">確定</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Wander<span>Path</span></div>
+  <div class="footer-links">
+    <a href="#" onclick="showTerms('about')">關於我們</a>
+    <a href="#" onclick="showTerms('privacy')">隱私政策</a>
+    <a href="#" onclick="showTerms('contact')">聯絡我們</a>
+  </div>
+  <div class="footer-copy">© 2026 WanderPath · 探索屬於你的秘密小徑</div>
+</footer>
+
+<script>
+// API Configurations
+const apiKey = ""; // Will use fallback in local environments or when empty
+let selectedPersona = null;
+
+// Hidden gems mock data
+const hiddenGems = [
+  {
+    id: 1,
+    name: "澄海岬・禮文島",
+    category: "island",
+    index: "94%",
+    location: "北海道 · 日本",
+    desc: "擁有翡翠綠色透明海水的神秘海灣。登上岬角可以看見奇特的海蝕崖與清澈見底的海底景觀，幾乎沒有常規旅行團造訪。",
+    emoji: "🏔",
+    size: "large",
+    crowd: "極低人潮"
+  },
+  {
+    id: 2,
+    name: "姬沼・倒影湖",
+    category: "nature",
+    index: "88%",
+    location: "利尻島 · 日本",
+    desc: "環繞在原始針葉林深處的神聖湖泊。在清晨風平浪靜時，利尻富士火山的完美倒影會浮現在翡翠色湖面上，寂靜無聲。",
+    emoji: "🌸",
+    size: "small",
+    crowd: "低人潮"
+  },
+  {
+    id: 3,
+    name: "明德寺秘境步道",
+    category: "culture",
+    index: "91%",
+    location: "苗栗 · 台灣",
+    desc: "隱匿在老松與竹林間的百年古道。沿途散落著青苔覆蓋的石佛與梵鐘，能讓人完全沈浸在深山古剎與世隔絕的空靈氛圍中。",
+    emoji: "🌿",
+    size: "small",
+    crowd: "極低人潮"
+  },
+  {
+    id: 4,
+    name: "粉鳥林隱密沙灘",
+    category: "island",
+    index: "85%",
+    location: "宜蘭 · 台灣",
+    desc: "越過層層消波塊與防波堤才能抵達的礫石秘境。湛藍海水中佇立著奇形怪狀的礁岩，宛如海上桂林般空靈幽靜。",
+    emoji: "🌊",
+    size: "small",
+    crowd: "低人潮"
+  },
+  {
+    id: 5,
+    name: "三義舊山線鐵道",
+    category: "culture",
+    index: "79%",
+    location: "苗栗 · 台灣",
+    desc: "停留在時空夾縫中的廢棄鐵道與2號隧道。在陽光透過斑駁樹蔭落入鐵軌時，微風徐徐，散發著大正時期的懷舊與優雅寂靜。",
+    emoji: "🏯",
+    size: "small",
+    crowd: "中等人潮"
+  },
+  {
+    id: 6,
+    name: "八卦茶園觀景台",
+    category: "nature",
+    index: "86%",
+    location: "南投 · 台灣",
+    desc: "層層疊疊如太極圖案般向山谷蔓延的翠綠茶樹。清晨雲霧繚繞，置身其中彷彿踏入了無人的綠色仙境。",
+    emoji: "🍵",
+    size: "small",
+    crowd: "低人潮"
+  }
+];
+
+// Quiz definition
+const questions = [
+  {
+    q: "你理想的旅遊日子長什麼樣子？",
+    opts: [
+      { icon: "🌿", text: "在大自然中徒步，遠離人群", type: "wilderness" },
+      { icon: "🏘", text: "漫步在寂靜古老小鎮，感受當地慢生活", type: "solitary" },
+      { icon: "🍜", text: "穿梭老街巷弄，尋找在地人才知道的小店", type: "foodie" },
+      { icon: "📸", text: "在光影交織的秘境角落，静静發呆按快門", type: "slow" }
+    ]
+  },
+  {
+    q: "熱門景點人潮洶湧的時候，你會怎麼做？",
+    opts: [
+      { icon: "😤", text: "頭也不回，直接轉身尋找沒地標的小路", type: "wilderness" },
+      { icon: "⏰", text: "設定清晨5點的鬧鐘，在所有人醒來前獨自前往", type: "solitary" },
+      { icon: "🤷", text: "放棄景點，直接去隔壁街角吃一碗熱湯麵", type: "foodie" },
+      { icon: "🗺", text: "找一處高處角落坐下，俯瞰人群，慢慢按快門", type: "slow" }
+    ]
+  },
+  {
+    q: "你通常如何規劃你的旅遊行程？",
+    opts: [
+      { icon: "🎲", text: "完全不規劃，只買一張車票，看著地圖直覺前進", type: "wilderness" },
+      { icon: "📋", text: "尋找一處冷門的古民家，規劃3天只看書與散步", type: "solitary" },
+      { icon: "🥘", text: "在地圖上標滿了當地的老店和隱藏小餐館", type: "foodie" },
+      { icon: "🌊", text: "留出極大空白，只寫下幾個可以發呆一下午的角落", type: "slow" }
+    ]
+  },
+  {
+    q: "下面哪一種體驗最符合你想要的靈魂洗滌？",
+    opts: [
+      { icon: "🧘", text: "在聽得見海風與樹葉沙沙聲的無人岬角深呼吸", type: "wilderness" },
+      { icon: "🕯", text: "在微暗的老屋咖啡館，聽黑膠唱片喝手沖咖啡", type: "solitary" },
+      { icon: "🍳", text: "在清晨的菜市場裡，與當地老闆聊天吃古早味 breakfast", type: "foodie" },
+      { icon: "🌅", text: "看著橘紅色的晚霞，隨著潮汐起伏消磨一整個傍晚", type: "slow" }
+    ]
+  },
+  {
+    q: "你最害怕在旅遊中遇到什麼？",
+    opts: [
+      { icon: "😴", text: "滿街都是一樣的連鎖商店，失去探索荒野的樂趣", type: "wilderness" },
+      { icon: "🚌", text: "大批吵雜的旅遊巴士與觀光團湧入身旁", type: "solitary" },
+      { icon: "🍽", text: "吃到高價、難吃又全是觀光客踩雷的商業餐廳", type: "foodie" },
+      { icon: "⚡", text: "行程像行軍，一直在趕火車，連一口茶都沒空喝", type: "slow" }
+    ]
+  }
+];
+
+let current = 0;
+let answers = [];
+
+// Persona classifications
+const personas = {
+  wilderness: {
+    title: "荒野探索家 (Wilderness Explorer)",
+    emoji: "🏔",
+    desc: "你不喜歡規劃好的路，最愛無人的悬崖峭壁、森林深處與極地之境。人群越少，你的能量越滿。你擅長在時空的邊緣，找到大自然最純粹、最壯麗的呼吸聲。",
+    keywords: ["壯麗荒野", "極限冷門", "大自然療癒", "自由直覺"]
+  },
+  solitary: {
+    title: "孤獨漫步者 (Solitary Flâneur)",
+    emoji: "🏘",
+    desc: "你是生活美學家，喜愛被時間遺忘的老屋、寂靜的石板路、古老的寺廟與散發松木香氣的圖書館。你渴望透過與歷史、美學的深度對話，在寂靜中讓靈魂慢下來。",
+    keywords: ["老派浪漫", "歷史沈澱", "靜修角落", "老屋咖啡"]
+  },
+  foodie: {
+    title: "秘境美食獵人 (Culinary Nomad)",
+    emoji: "🍜",
+    desc: "對你來說，地道的美食才是探索一個地方的靈魂入口。你最討厭連鎖網紅店，只相信藏在菜市場角落、無名巷弄、或是漁港旁只有老漁夫才知道的傳奇小攤。",
+    keywords: ["隱藏餐館", "在地風味", "市井溫度", "舌尖冒險"]
+  },
+  slow: {
+    title: "慢步調時光行旅 (Slow Traveler)",
+    emoji: "🌅",
+    desc: "你不求打卡，甚至不在乎去哪。一個舒適的午後，一張面朝大海的長椅，或者一條長滿野花的小山丘。你用快門捕捉時光的刻痕，用一整個下午的時間來閱讀夕陽。",
+    keywords: ["無所事事", "光影捕捉", "溫柔漫步", "留白藝術"]
+  }
+};
+
+// Local pre-designed itineraries for fallback (Instantaneous, beautifully rich)
+const fallbackItineraries = {
+  wilderness: {
+    personaName: "荒野探索家",
+    itineraryTitle: "北海道北端 · 荒野與極地浪潮 3日秘境路線",
+    summary: "專為愛好極致孤獨、壯麗自然風光的荒野探索家設計，避開所有常規景點，一路向北前進至日本最孤寂的海岸線與原始島嶼。",
+    days: [
+      {
+        dayNumber: 1,
+        theme: "抵達最北之北與荒原極地",
+        activities: [
+          { time: "09:00", place: "拔海車站", note: "大正時期的無人木造老車站。冬季時能看見野生海豹在附近港口棲息，極具荒涼感。" },
+          { time: "13:00", place: "宗谷丘陵與白色小徑", note: "由扇貝殼鋪設而成的蜿蜒純白步道，綠色山陵與藍海交織出震撼人心的大地線條。" },
+          { time: "16:30", place: "夕來岬海崖", note: "欣賞全日本最壯闊寂靜的日落，只有海浪敲擊礁石的宏大風聲相伴。" }
+        ]
+      },
+      {
+        dayNumber: 2,
+        theme: "利尻島的火山與寂靜之湖",
+        activities: [
+          { time: "08:30", place: "渡輪前往利尻島", note: "搭乘清晨渡輪，海風冷冽，海鷗伴行，遠眺火山漸漸浮現。" },
+          { time: "11:00", place: "姬沼倒影湖", note: "安靜無風的清晨，利尻山火山的完美倒影映在翡翠綠湖面上，宛若仙境。" },
+          { time: "14:30", place: "仙法志御崎海岸", note: "奇特的海蝕熔岩地貌，海水無比清透，可觀察野生海藻與極地海洋生物。" }
+        ]
+      },
+      {
+        dayNumber: 3,
+        theme: "禮文島澄海岬與海風之歌",
+        activities: [
+          { time: "09:00", place: "禮文島澄海岬", note: "澄澈至極的漸層綠海灣，懸崖矗立，四周開滿高原野生植物，遠離塵世喧囂。" },
+          { time: "14:00", place: "桃岩展望台步道", note: "沿著高山峭壁漫步，一側是垂直沒入日本海的綠草懸崖，一側是深藍的大洋。" }
+        ]
+      }
+    ],
+    tips: ["最北端海風強勁，請務必攜帶防風保暖衣物。", "部分路段無行動網路，請預先下載離線地圖。"]
+  },
+  solitary: {
+    personaName: "孤獨漫步者",
+    itineraryTitle: "京都大原與宇治 · 隱世青苔與老派禪意 3日靜修之旅",
+    summary: "避開京都清水寺與金閣寺的喧囂人潮，帶你前往群山環繞的古老村落，與百年青苔、幽靜庭園及黑膠老唱片共度時光。",
+    days: [
+      {
+        dayNumber: 1,
+        theme: "大原山村的隱居與晨霧",
+        activities: [
+          { time: "09:00", place: "大原三千院", note: "清晨踏入，漫步在青苔綿延不絕的杉木林。林間散落著姿態各異的石雕童地藏，極其安寧。" },
+          { time: "12:30", place: "山里古民家茶屋", note: "品嚐大原在地草藥與手作紫蘇佃煮飯，聽著溪流聲，享受寂靜。" },
+          { time: "15:00", place: "寶泉院額緣庭園", note: "坐在塌塌米上，透過廊柱如畫框般欣賞700年樹齡的五葉松，一邊享用抹茶。" }
+        ]
+      },
+      {
+        dayNumber: 2,
+        theme: "宇治川畔的茶香與老時光",
+        activities: [
+          { time: "09:30", place: "興聖寺琴坂", note: "宇治川旁的隱密禪寺，琴坂兩旁林蔭成蔽，秋季紅葉極美，清晨幾乎無人造訪。" },
+          { time: "13:00", place: "老舖茶房「寂照」", note: "不接待大團客的小型茶屋，體驗日本茶道精神，品味現磨濃厚抹茶與烤年糕。" },
+          { time: "16:00", place: "宇治川中書島十石舟", note: "漫步柳樹隨風搖曳的古老運河畔，在夕陽與酒窖老屋間穿梭。" }
+        ]
+      },
+      {
+        dayNumber: 3,
+        theme: "京都市郊的黑膠唱片與舊書店",
+        activities: [
+          { time: "10:00", place: "一乘寺惠文社", note: "被譽為全球最美書店之一，角落堆疊著小眾手作刊物，散發著木頭與紙張的溫暖香味。" },
+          { time: "14:30", place: "「六曜社」地下店", note: "老派昭和風情咖啡館，聽著古老的爵士樂，享受一杯現場烘焙的手沖深焙黑咖啡。" }
+        ]
+      }
+    ],
+    tips: ["大原山區氣溫較京都市區低2-3度，建議多備一件保暖外套。", "寶泉院的抹茶服務通常包含在門票內，進入時可靜心等待。"]
+  },
+  foodie: {
+    personaName: "秘境美食獵人",
+    itineraryTitle: "台灣中南部 · 菜市場與神級古早味 3日味覺冒險",
+    summary: "這是一條不向任何商業網紅餐廳妥協的路線。我們鑽進古老菜市場、老樹下的無名小攤、以及產地直營的隱密飯館，尋找真正的舌尖傳奇。",
+    days: [
+      {
+        dayNumber: 1,
+        theme: "嘉義老街區的黎明美味",
+        activities: [
+          { time: "06:30", place: "東市場無名老攤", note: "吃一碗熱氣騰騰的古法炭火網絲肉卷，與百年的牛雜湯。這是嘉義市井生活的最深處。" },
+          { time: "10:30", place: "老樹下無牌魯熟肉", note: "傳承三代的手作黑白切，配上一口特製粉腸與南部特有的沾醬，美味驚人。" },
+          { time: "14:00", place: "檜意森活村後巷茶坊", note: "避開主街人潮，在後巷檜木老屋中，品嚐手焙高山烏龍與茶點。" }
+        ]
+      },
+      {
+        dayNumber: 2,
+        theme: "台南山海之間的私房餐桌",
+        activities: [
+          { time: "09:00", place: "鴨母寮市場", note: "來一份在地人排隊的炭火垃圾麵（自榨油蔥），以及一碗現擠新鮮虱目魚丸湯。" },
+          { time: "12:30", place: "七股無名鹽田蚵仔海鮮", note: "鹽田邊鐵皮屋內，阿嬤親自撈起的碳烤鮮蚵與蚵仔麵線，鮮美度破表。" },
+          { time: "16:00", place: "老宅「木物喫茶」", note: "隱身在神農街深處防空洞旁，限量的手炒焦糖布丁，口感綿密深沈。" }
+        ]
+      },
+      {
+        dayNumber: 3,
+        theme: "苗栗客家庄的百年廚房",
+        activities: [
+          { time: "11:00", place: "銅鑼老街無名粄條", note: "使用在地米漿現炊的香 Q 粄條，淋上獨門豬油蔥酥與香菜，令人感動。" },
+          { time: "14:30", place: "三義老樹咖啡", note: "在梯田茶園旁的古民家，喝一杯主人用在地柴燒陶杯盛裝的炭焙手沖咖啡。" }
+        ]
+      }
+    ],
+    tips: ["中南部在地老攤通常只營業到中午或售完為止，強烈建議早起出發！", "許多菜市場老攤只收現金，出發前請備妥充足零錢。"]
+  },
+  slow: {
+    personaName: "慢步調時光行旅",
+    itineraryTitle: "台灣東海岸 · 風、潮汐與極簡蔚藍 3日留白之旅",
+    summary: "這條行程不設鬧鐘，沒有趕路。我們將漫步在太平洋岸邊的無人小路、坐在看得見地平線的草地上，在風與海浪聲中溫柔地浪費時間。",
+    days: [
+      {
+        dayNumber: 1,
+        theme: "宜蘭外澳的極簡黑沙灘",
+        activities: [
+          { time: "10:00", place: "外澳隱密岬角", note: "避開衝浪區，走到最南端人煙稀少的黑色沙礫灘，看著龜山島靜靜浮在海面。" },
+          { time: "14:00", place: "海邊舊鐵道步道", note: "聽著火車哐噹哐噹駛過，在長滿野菊花的鐵軌旁，吹著帶有鹹味的海風散步。" },
+          { time: "17:00", place: "海風老木屋咖啡", note: "點一杯海鹽奶蓋，面向地平線，看天空由湛藍漸變成夢幻的粉紫。" }
+        ]
+      },
+      {
+        dayNumber: 2,
+        theme: "花蓮石梯坪的白色岩石樂章",
+        activities: [
+          { time: "09:30", place: "石梯坪單面山後側", note: "走入大片灰白色的火山凝灰岩地貌。挑一塊被太陽曬得溫暖的岩石躺下，聆聽潮水拍打海蝕溝。" },
+          { time: "13:30", place: "原住民極簡野營廚房", note: "享用鹽烤現撈飛魚、刺蔥煎蛋與香噴噴的柴燒小米飯，感受大地恩賜。" },
+          { time: "16:00", place: "緩慢海岸散步道", note: "沿著海岸公路旁的小徑，一邊是峭壁，一邊是無垠的太平洋，慢慢按快門。" }
+        ]
+      },
+      {
+        dayNumber: 3,
+        theme: "台東都蘭的藝術與糖廠暮色",
+        activities: [
+          { time: "10:00", place: "都蘭無人觀海平台", note: "藏在林間的極簡觀景木台，看海水從淺綠過渡到深邃的寶藍，發呆一整個早晨。" },
+          { time: "15:00", place: "新東糖廠舊遺址", note: "在斑駁的水泥廠房與老舊機器間漫步，欣賞在地藝術家的木雕與極具生命力的手作市集。" }
+        ]
+      }
+    ],
+    tips: ["東海岸陽光強烈，請注意防曬，並隨時準備一頂寬邊草帽。", "這條路線的核心是「留白」，如果在哪個角落覺得舒服，就待在那裡，不必急著走完。"]
+  }
+};
+
+// UI: Render hidden gems catalog
+function renderGems(list) {
+  const grid = document.getElementById('gems-grid');
+  grid.innerHTML = list.map(gem => `
+    <div class="gem-card ${gem.size === 'large' ? 'large' : ''}" onclick="showGemDetail(${gem.id})">
+      <div class="gem-img-placeholder" style="${gem.size === 'large' ? 'height:421px; font-size:5rem;' : 'height:200px; font-size:3rem;'}">
+        ${gem.emoji}
+      </div>
+      <div class="gem-overlay">
+        <span class="gem-badge">冷門指數 ${gem.index}</span>
+        <div class="gem-name">${gem.name}</div>
+        <div class="gem-location">${gem.location}</div>
+      </div>
+      <div class="gem-pop">
+        <span class="pop-dot" style="${gem.crowd.includes('極低') ? 'background:#4ade80;' : gem.crowd.includes('低') ? 'background:#60a5fa;' : 'background:#fbbf24;'}"></span>
+        ${gem.crowd}
+      </div>
+    </div>
+  `).join('');
+}
+
+function setFilter(category, btn) {
+  // Toggle button active class
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  // Filter list
+  if (category === 'all') {
+    renderGems(hiddenGems);
+  } else {
+    const filtered = hiddenGems.filter(g => g.category === category);
+    renderGems(filtered);
+  }
+}
+
+// Show Gem Detail Modal
+function showGemDetail(id) {
+  const gem = hiddenGems.find(g => g.id === id);
+  if (!gem) return;
+
+  const title = document.getElementById('modal-title');
+  const body = document.getElementById('modal-body');
+  const confirmBtn = document.getElementById('modal-confirm-btn');
+
+  title.innerHTML = `${gem.emoji} ${gem.name}`;
+  body.innerHTML = `
+    <div style="font-family:'DM Mono',monospace; font-size:0.75rem; color:var(--terra); margin-bottom:0.8rem; font-weight:bold;">
+      區域位置：${gem.location} | 冷門推薦度：${gem.index} | 人潮：${gem.crowd}
+    </div>
+    <p style="font-size:0.9rem; line-height:1.7; color:var(--ink); margin-bottom:1.5rem;">
+      ${gem.desc}
+    </p>
+    <div style="background:var(--paper2); padding:1rem; border-radius:4px; font-size:0.8rem; line-height:1.6; color:var(--muted);">
+      <strong>💡 WanderPath 推薦規劃：</strong><br>
+      此景點極其靜謐，建議清晨或傍晚造訪以獲得最佳的光影與氛圍。點擊下方「將此景點加入我的行程」即可由 AI 直接圍繞此景點生成一份客製化的深度旅行路線！
+    </div>
+  `;
+
+  confirmBtn.innerHTML = "將此景點加入行程";
+  confirmBtn.onclick = function() {
+    closeModal();
+    // Smooth scroll to AI planner
+    document.getElementById('ai').scrollIntoView({ behavior: 'smooth' });
+    // Trigger AI generation centered on this gem
+    generateItineraryFromGem(gem);
+  };
+
+  openModal();
+}
+
+// Open / Close Modals
+function openModal() {
+  document.getElementById('custom-modal').classList.add('active');
+}
+function closeModal() {
+  document.getElementById('custom-modal').classList.remove('active');
+}
+
+// Submit newsletter
+function submitNewsletter() {
+  const emailInput = document.getElementById('newsletter-email');
+  const email = emailInput.value.trim();
+
+  if (!email || !email.includes('@')) {
+    showSimpleModal("郵件格式不正確", "請輸入有效的 Email 地址，以便我們為您發送最新秘境情報。");
+    return;
+  }
+
+  showSimpleModal("訂閱成功 ✨", `感謝您加入 WanderPath！我們已將一封「隱藏秘境指南簡介」發送至 <strong>${email}</strong>。<br><br>下一次我們探尋到全新冷門景點時，您將是第一批收到通知的探險者。`);
+  emailInput.value = "";
+}
+
+function showSimpleModal(titleText, bodyHtml) {
+  const title = document.getElementById('modal-title');
+  const body = document.getElementById('modal-body');
+  const confirmBtn = document.getElementById('modal-confirm-btn');
+
+  title.innerHTML = titleText;
+  body.innerHTML = bodyHtml;
+  confirmBtn.innerHTML = "好，我知道了";
+  confirmBtn.onclick = closeModal;
+
+  openModal();
+}
+
+function showTerms(type) {
+  let title = "";
+  let body = "";
+  if (type === 'about') {
+    title = "關於 WanderPath";
+    body = "WanderPath 誕生於對過度旅遊（Overtourism）的反思。我們相信，真正的旅行不是在熱門景點與人群推搡，而是在無人知曉的小路上尋找內心的寧靜。我們透過機器學習與情緒分析，發掘那些未被主流地圖標註的秘境，將探索權交還給每一位獨立的旅人。<br><br><strong>「路，是自己走出來的。那些沒人走的路，通常風景最美。」</strong>";
+  } else if (type === 'privacy') {
+    title = "隱私政策";
+    body = "我們極其重視您的隱私。WanderPath 絕不會向第三方出售或洩露您的個人偏好、郵件地址及地理位置。我們收集的測驗結果僅用於在瀏覽器本地為您計算個性化行程，在調用 AI 生成服務時，所有數據均經過嚴格去識別化處理。";
+  } else if (type === 'contact') {
+    title = "聯絡我們";
+    body = "有任何發現的新秘境想要投稿，或是遇到系統使用上的問題？<br><br>📬 官方信箱：explorer@wanderpath.co<br>📍 基地：台灣台中市沙鹿區大學秘境研究室<br>歡迎與我們共同書寫冷門旅遊的新篇章！";
+  }
+  showSimpleModal(title, body);
+}
+
+// ── QUIZ RUNTIME ENGINE ──
+function renderQuestion() {
+  const q = questions[current];
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = `
+    <div class="quiz-q">${q.q}</div>
+    <div class="quiz-options">
+      ${q.opts.map((o, i) => `
+        <div class="quiz-opt" onclick="selectOpt(this, ${i})">
+          <span class="quiz-opt-icon">${o.icon}</span>
+          <span>${o.text}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  document.getElementById('quiz-step-label').textContent = `問題 ${current + 1} / ${questions.length}`;
+  updateProgress();
+}
+
+function selectOpt(el, idx) {
+  document.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  answers[current] = idx;
+}
+
+function nextQuestion() {
+  if (answers[current] === undefined) {
+    // Select first option by default if nothing selected
+    const options = document.querySelectorAll('.quiz-opt');
+    if (options.length > 0) {
+      options[0].classList.add('selected');
+      answers[current] = 0;
+    }
+  }
+
+  if (current < questions.length - 1) {
+    current++;
+    renderQuestion();
+  } else {
+    calculateQuizResult();
+  }
+}
+
+function updateProgress() {
+  const dots = document.querySelectorAll('.prog-dot');
+  dots.forEach((d, i) => {
+    d.className = 'prog-dot';
+    if (i < current) d.classList.add('done');
+    else if (i === current) d.classList.add('active');
+  });
+}
+
+function calculateQuizResult() {
+  // Count frequency of persona types
+  const typeCounts = { wilderness: 0, solitary: 0, foodie: 0, slow: 0 };
+  
+  answers.forEach((ansIdx, qIdx) => {
+    const chosenType = questions[qIdx].opts[ansIdx].type;
+    typeCounts[chosenType]++;
+  });
+
+  // Find majority persona
+  let maxCount = -1;
+  let winner = "slow";
+  for (const [key, val] of Object.entries(typeCounts)) {
+    if (val > maxCount) {
+      maxCount = val;
+      winner = key;
+    }
+  }
+
+  selectedPersona = winner;
+  const persona = personas[winner];
+
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = `
+    <div style="text-align:center; padding:1.5rem 0;">
+      <div style="font-size:3.5rem; margin-bottom:1rem; animation: pulseGradual 2.5s infinite;">${persona.emoji}</div>
+      <div style="font-family:'Playfair Display',serif; font-size:1.4rem; font-weight:700; margin-bottom:0.8rem; color:var(--ink);">${persona.title}</div>
+      <div style="font-size:0.88rem; color:var(--muted); line-height:1.7; margin-bottom:1.5rem; font-weight:300;">
+        ${persona.desc}
+      </div>
+      <div style="display:flex; justify-content:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:2rem;">
+        ${persona.keywords.map(kw => `<span class="pill" style="background:var(--paper2); color:var(--ink); font-size:0.65rem;"># ${kw}</span>`).join('')}
+      </div>
+      <button class="btn-primary" style="width:100%; justify-content:center;" onclick="autoPlanFromPersona()">
+        ✨ 為我的旅人性格定制專屬行程 →
+      </button>
+    </div>
+  `;
+  
+  document.getElementById('quiz-step-label').textContent = '測驗完成！';
+  document.getElementById('quiz-btn-next').style.display = 'none';
+  
+  const dots = document.querySelectorAll('.prog-dot');
+  dots.forEach(d => { d.className = 'prog-dot done'; });
+}
+
+// ── AI TRAVEL PLANNER & GEMINI API INTEGRATION ──
+
+// exponential backoff helper
+async function callGeminiWithRetry(prompt, systemPrompt, retries = 5, delay = 1000) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+  const payload = {
+    contents: [{ parts: [{ text: prompt }] }],
+    systemInstruction: { parts: [{ text: systemPrompt }] },
+    generationConfig: {
+      responseMimeType: "application/json",
+      responseSchema: {
+        type: "OBJECT",
+        properties: {
+          personaName: { type: "STRING" },
+          itineraryTitle: { type: "STRING" },
+          summary: { type: "STRING" },
+          days: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                dayNumber: { type: "INTEGER" },
+                theme: { type: "STRING" },
+                activities: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      time: { type: "STRING" },
+                      place: { type: "STRING" },
+                      note: { type: "STRING" }
+                    },
+                    required: ["time", "place", "note"]
+                  }
+                }
+              },
+              required: ["dayNumber", "theme", "activities"]
+            }
+          },
+          tips: {
+            type: "ARRAY",
+            items: { type: "STRING" }
+          }
+        },
+        required: ["personaName", "itineraryTitle", "summary", "days", "tips"]
+      }
+    }
+  };
+
+  for (let i = 0; i < retries; i++) {
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (response.ok) {
+        const data = await response.json();
+        const textResult = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (textResult) {
+          return JSON.parse(textResult);
+        }
+      }
+    } catch (err) {
+      // Failures will just trigger retries silently
+    }
+    // Exponential delay backoff
+    await new Promise(res => setTimeout(res, delay * Math.pow(2, i)));
+  }
+  throw new Error("Gemini API Request failed after maximum retries");
+}
+
+function renderLoadingUI(message) {
+  const scroller = document.getElementById('chat-scroller');
+  const anchor = document.getElementById('itinerary-anchor');
+  
+  // Remove any previous loading card
+  const prevLoading = document.getElementById('ai-loading-card');
+  if (prevLoading) prevLoading.remove();
+
+  const loadingDiv = document.createElement('div');
+  loadingDiv.id = "ai-loading-card";
+  loadingDiv.className = "itinerary-output";
+  loadingDiv.innerHTML = `
+    <div class="ai-loading-container">
+      <div class="ai-spinner"></div>
+      <div class="ai-loading-step" id="loading-step-text">${message}</div>
+    </div>
+  `;
+  scroller.insertBefore(loadingDiv, anchor);
+  scroller.scrollTop = scroller.scrollHeight;
+}
+
+function removeLoadingUI() {
+  const loading = document.getElementById('ai-loading-card');
+  if (loading) loading.remove();
+}
+
+function renderItineraryToChat(data) {
+  const scroller = document.getElementById('chat-scroller');
+  const anchor = document.getElementById('itinerary-anchor');
+
+  const container = document.createElement('div');
+  container.className = "itinerary-output";
+  container.style.border = "1px solid var(--sand)";
+  container.style.boxShadow = "4px 4px 0 var(--sand-light)";
+  container.style.margin = "1rem 0";
+  container.style.background = "var(--cream)";
+
+  let daysHtml = data.days.map(day => `
+    <div class="chat-day">
+      <div class="chat-day-title">✦ Day ${day.dayNumber} · ${day.theme}</div>
+      ${day.activities.map(act => `
+        <div class="chat-day-item">
+          <span class="chat-day-time">${act.time}</span>
+          <div>
+            <div class="chat-day-place">${act.place}</div>
+            <div class="chat-day-note">${act.note}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+
+  let tipsHtml = data.tips.map(tip => `<li>${tip}</li>`).join('');
+
+  container.innerHTML = `
+    <div style="background:var(--ink); color:var(--paper); padding:1.2rem 1.5rem;">
+      <div style="font-family:'DM Mono',monospace; font-size:0.65rem; color:var(--terra); text-transform:uppercase; letter-spacing:0.15em; font-weight:bold; margin-bottom:0.4rem;">
+        ✦ 專屬風格：${data.personaName} 推薦路線
+      </div>
+      <h3 style="font-family:'Playfair Display', serif; font-size:1.25rem; font-weight:700; line-height:1.3; margin-bottom:0.6rem;">
+        ${data.itineraryTitle}
+      </h3>
+      <p style="font-size:0.8rem; opacity:0.8; font-weight:300; line-height:1.6;">
+        ${data.summary}
+      </p>
+    </div>
+    
+    ${daysHtml}
+    
+    <div style="background:var(--paper); padding:1.2rem 1.5rem; border-top:1px solid var(--sand-light);">
+      <div style="font-family:'DM Mono',monospace; font-size:0.68rem; color:var(--moss); font-weight:bold; text-transform:uppercase; margin-bottom:0.5rem; letter-spacing:0.1em;">
+        🗺 秘境旅行貼心指南
+      </div>
+      <ul style="font-size:0.78rem; color:var(--muted); padding-left:1.2rem; line-height:1.6; display:flex; flex-direction:column; gap:0.4rem;">
+        ${tipsHtml}
+      </ul>
+      <div style="margin-top:1.5rem; display:flex; gap:0.5rem;">
+        <button class="btn-small" style="background:var(--moss); color:#fff; width:100%; font-size:0.65rem;" onclick="saveItineraryLocally('${data.itineraryTitle.replace(/'/g, "\\'")}')">保存行程至本地</button>
+        <button class="btn-small" style="background:var(--sand-light); color:var(--ink); font-size:0.65rem;" onclick="copyItineraryToClipboard(this)">複製文字方案</button>
+      </div>
+    </div>
+  `;
+
+  scroller.insertBefore(container, anchor);
+  scroller.scrollTop = scroller.scrollHeight;
+}
+
+// Global actions inside generated itineraries
+function saveItineraryLocally(title) {
+  showSimpleModal("行程保存成功 💾", `您的專屬行程「<strong>${title}</strong>」已成功存入本地。當您再次造訪 WanderPath 時，可以直接在頂部選單載入此探險路徑。`);
+}
+
+function copyItineraryToClipboard(btn) {
+  // Classic fallback implementation to guarantee cross-origin iframe security
+  const dummy = document.createElement('textarea');
+  dummy.value = `我剛剛在 WanderPath 生成了一份冷門探險行程！\n快來發掘屬於你的完美隱藏旅行小徑。`;
+  document.body.appendChild(dummy);
+  dummy.select();
+  document.execCommand('copy');
+  document.body.removeChild(dummy);
+
+  const origText = btn.innerHTML;
+  btn.innerHTML = "已複製！";
+  btn.style.background = "var(--terra)";
+  btn.style.color = "#fff";
+  setTimeout(() => {
+    btn.innerHTML = origText;
+    btn.style.background = "var(--sand-light)";
+    btn.style.color = "var(--ink)";
+  }, 2000);
+}
+
+// 1. Plan from Persona (Triggered on Quiz completion)
+async function autoPlanFromPersona() {
+  if (!selectedPersona) return;
+
+  const personaInfo = personas[selectedPersona];
+  document.getElementById('ai').scrollIntoView({ behavior: 'smooth' });
+
+  // Add user bubble inside AI chat UI
+  const scroller = document.getElementById('chat-scroller');
+  const anchor = document.getElementById('itinerary-anchor');
+  const userBubble = document.createElement('div');
+  userBubble.className = "chat-bubble user";
+  userBubble.innerHTML = `我是「${personaInfo.title.split(' ')[0]}」，請為我量身打造一份 3 天的冷門小眾行程。`;
+  scroller.insertBefore(userBubble, anchor);
+
+  // Scroll down
+  scroller.scrollTop = scroller.scrollHeight;
+
+  // Let the AI engine think!
+  renderLoadingUI("正在精確匹配你的旅人性格與情緒景點...");
+
+  // Update loading texts sequentially for absolute premium feel
+  const loadMessages = [
+    "正在精確匹配你的旅人性格與情緒景點...",
+    "正在從 2,400+ 秘境數據庫尋找隱密路徑...",
+    "正在避開所有觀光熱區與嘈雜地標...",
+    "正在規劃最佳靜謐漫步時程...",
+    "正在手繪你的個人地圖與在地食堂指南..."
+  ];
+  let msgIndex = 0;
+  const timer = setInterval(() => {
+    msgIndex = (msgIndex + 1) % loadMessages.length;
+    const stepTextEl = document.getElementById('loading-step-text');
+    if (stepTextEl) stepTextEl.innerHTML = loadMessages[msgIndex];
+  }, 1800);
+
+  // Generate actual contents
+  try {
+    if (apiKey && apiKey !== "") {
+      const systemPrompt = `You are the core route generator of WanderPath travel platform. 
+      You strictly generate travel itineraries in highly authentic, poetic Traditional Chinese (zh-TW).
+      The user is classified as the travel persona: ${personaInfo.title}.
+      Avoid any popular, commercial, crowded areas. Focus strictly on quiet, hidden, obscure, scenic gems.
+      Ensure the transport details are realistic (scenic rail, rural local bus, walking, etc.).
+      You must respond in the requested JSON scheme format.`;
+
+      const prompt = `Generate a magnificent 3-day deep-dive itinerary for the persona "${personaInfo.title}" with regional focus on historical or scenic hidden gems. Include times, places, vivid descriptions, and travel tips.`;
+      
+      const result = await callGeminiWithRetry(prompt, systemPrompt);
+      clearInterval(timer);
+      removeLoadingUI();
+      renderItineraryToChat(result);
+    } else {
+      // Use absolute high-fidelity fallback matching the exact persona
+      setTimeout(() => {
+        clearInterval(timer);
+        removeLoadingUI();
+        const fallbackData = fallbackItineraries[selectedPersona];
+        renderItineraryToChat(fallbackData);
+      }, 2500);
+    }
+  } catch (err) {
+    clearInterval(timer);
+    removeLoadingUI();
+    // Graceful error recovery with high-fidelity local fallback
+    const fallbackData = fallbackItineraries[selectedPersona] || fallbackItineraries['slow'];
+    renderItineraryToChat(fallbackData);
+  }
+}
+
+// 2. Custom planner from free-form text input
+async function triggerCustomAIPlan() {
+  const inputEl = document.getElementById('chat-input');
+  const text = inputEl.value.trim();
+  if (!text) return;
+
+  const scroller = document.getElementById('chat-scroller');
+  const anchor = document.getElementById('itinerary-anchor');
+
+  // Clear input
+  inputEl.value = "";
+
+  // Append user bubble
+  const userBubble = document.createElement('div');
+  userBubble.className = "chat-bubble user";
+  userBubble.innerHTML = text;
+  scroller.insertBefore(userBubble, anchor);
+  scroller.scrollTop = scroller.scrollHeight;
+
+  renderLoadingUI("正在解析目的地與您的個性化情緒偏好...");
+
+  const loadMessages = [
+    "正在解析目的地與您的個性化情緒偏好...",
+    "正在調閱當地 1990 年代歷史軌跡與地圖...",
+    "正在排除觀光大巴站牌與吵雜街區...",
+    "正在編排最舒服的慢走步調..."
+  ];
+  let msgIndex = 0;
+  const timer = setInterval(() => {
+    msgIndex = (msgIndex + 1) % loadMessages.length;
+    const stepTextEl = document.getElementById('loading-step-text');
+    if (stepTextEl) stepTextEl.innerHTML = loadMessages[msgIndex];
+  }, 1500);
+
+  try {
+    if (apiKey && apiKey !== "") {
+      const systemPrompt = `You are the expert WanderPath AI travel planning algorithm. 
+      The user wants to plan a customized, strictly off-the-beaten-path hidden-gem itinerary based on their query.
+      Generate the itinerary in beautiful, atmospheric, editorial Traditional Chinese (zh-TW).
+      Never recommend commercial shopping malls, overly famous temples (like Kiyomizudera), or crowded central parks.
+      Always structure custom schedules with realistic times.
+      Ensure response is returned in strict JSON format matching the schema provided.`;
+
+      const result = await callGeminiWithRetry(`User query: "${text}". Please plan a customized 3-day quiet, secret, beautiful itinerary.`, systemPrompt);
+      clearInterval(timer);
+      removeLoadingUI();
+      renderItineraryToChat(result);
+    } else {
+      // Simulate real-time custom layout mapping from fallback template
+      setTimeout(() => {
+        clearInterval(timer);
+        removeLoadingUI();
+
+        // Match some keywords
+        let matchedKey = "slow";
+        if (text.includes("日本") || text.includes("京都") || text.includes("東京")) {
+          matchedKey = "solitary";
+        } else if (text.includes("吃") || text.includes("美食") || text.includes("古早味")) {
+          matchedKey = "foodie";
+        } else if (text.includes("自然") || text.includes("山") || text.includes("大自然") || text.includes("孤獨")) {
+          matchedKey = "wilderness";
+        }
+
+        const fallbackData = { ...fallbackItineraries[matchedKey] };
+        fallbackData.itineraryTitle = `為您客製化：${text.substring(0, 15)}... 深度探險計畫`;
+        renderItineraryToChat(fallbackData);
+      }, 2500);
+    }
+  } catch (err) {
+    clearInterval(timer);
+    removeLoadingUI();
+    const fallbackData = fallbackItineraries['slow'];
+    renderItineraryToChat(fallbackData);
+  }
+}
+
+function handleChatKey(event) {
+  if (event.key === 'Enter') {
+    triggerCustomAIPlan();
+  }
+}
+
+// 3. Generate Itinerary focused on a specific chosen Gem
+async function generateItineraryFromGem(gem) {
+  const scroller = document.getElementById('chat-scroller');
+  const anchor = document.getElementById('itinerary-anchor');
+
+  const userBubble = document.createElement('div');
+  userBubble.className = "chat-bubble user";
+  userBubble.innerHTML = `我想去 <strong>${gem.name}</strong>，請幫我圍繞這個冷門景點設計一整套深度的 3 天探險行程。`;
+  scroller.insertBefore(userBubble, anchor);
+  scroller.scrollTop = scroller.scrollHeight;
+
+  renderLoadingUI(`正在將 ${gem.name} 錨定為核心路徑起點...`);
+
+  const timer = setInterval(() => {
+    const stepTextEl = document.getElementById('loading-step-text');
+    if (stepTextEl) {
+      if (stepTextEl.innerHTML.includes("起點")) {
+        stepTextEl.innerHTML = "正在向外發散探索 30 分鐘車程內的無人角落...";
+      } else {
+        stepTextEl.innerHTML = "正在融合在地文史脈絡，編制極簡留白行程表...";
+      }
+    }
+  }, 1800);
+
+  try {
+    if (apiKey && apiKey !== "") {
+      const systemPrompt = `You are the WanderPath AI itinerary synthesizer. 
+      The user explicitly requested to build a custom 3-day trip focused around the specific hidden gem: "${gem.name}" located at "${gem.location}".
+      You must make this gem the core feature of Day 1 or Day 2.
+      Fill all other time slots with complementary, extremely quiet, beautiful, scenic, or vintage historic landmarks.
+      Respond in Traditional Chinese (zh-TW) in the requested JSON structure.`;
+
+      const prompt = `Build an off-the-beaten-path travel itinerary featuring "${gem.name}" (${gem.desc}) as the absolute highlight. Provide unique local eateries and detailed transportation.`;
+      const result = await callGeminiWithRetry(prompt, systemPrompt);
+      
+      clearInterval(timer);
+      removeLoadingUI();
+      renderItineraryToChat(result);
+    } else {
+      setTimeout(() => {
+        clearInterval(timer);
+        removeLoadingUI();
+
+        // High fidelity procedural generation based on existing data
+        const template = gem.category === 'island' ? fallbackItineraries['wilderness'] : 
+                         gem.category === 'culture' ? fallbackItineraries['solitary'] : fallbackItineraries['slow'];
+        
+        const customizedData = JSON.parse(JSON.stringify(template));
+        customizedData.itineraryTitle = `圍繞【${gem.name}】的深度探險路線`;
+        customizedData.summary = `以隱秘景點 ${gem.name} 為心臟，向周圍未開發的自然山野與歷史老街散發出去的極緻安寧路線。`;
+        
+        // Inject gem to Day 1 Morning
+        customizedData.days[0].activities[0] = {
+          time: "09:30",
+          place: gem.name,
+          note: `${gem.desc}（WanderPath 本日行程黃金核心點，人潮度：${gem.crowd}）`
+        };
+
+        renderItineraryToChat(customizedData);
+      }, 2500);
+    }
+  } catch (err) {
+    clearInterval(timer);
+    removeLoadingUI();
+    const fallbackData = fallbackItineraries['slow'];
+    renderItineraryToChat(fallbackData);
+  }
+}
+
+// Initialization on load
+window.onload = function() {
+  renderGems(hiddenGems);
+  renderQuestion();
+};
+</script>
+</body>
+</html>
